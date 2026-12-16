@@ -47,6 +47,7 @@ services:
   api-init:
     build:
       context: ./backend
+    pull_policy: build
     image: ${API_IMAGE:-sitevitrine-api:latest}
     container_name: sitevitrine-api-init
     # Une tâche ponctuelle : ne pas relancer le conteneur quand il sort normalement.
@@ -65,9 +66,13 @@ services:
   api:
     # `build` + `image` : construit l'image depuis ce dépôt et la tague. Si tu préfères publier
     # les images dans un registre (GHCR…) et ne faire que les tirer sur le serveur, supprime les
-    # blocs `build` et pointe `image` sur le registre.
+    # blocs `build` et `pull_policy`, et pointe `image` sur le registre.
+    # `pull_policy: build` : l'image n'existe dans aucun registre, elle est toujours reconstruite
+    # depuis les sources et jamais tirée. Sans ça, l'option « Re-pull image » de Portainer échoue
+    # (« pull access denied »), et sans elle l'ancienne image est réutilisée telle quelle.
     build:
       context: ./backend
+    pull_policy: build
     image: ${API_IMAGE:-sitevitrine-api:latest}
     container_name: sitevitrine-api
     restart: unless-stopped
@@ -117,6 +122,7 @@ services:
   web:
     build:
       context: ./frontend
+    pull_policy: build
     image: ${WEB_IMAGE:-sitevitrine-web:latest}
     container_name: sitevitrine-web
     restart: unless-stopped
